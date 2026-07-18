@@ -1,0 +1,31 @@
+flowchart TB
+    subgraph IDX["📦 INDEXING PHASE — done once, offline"]
+        direction TB
+        A["📄 Data Ingestion<br/>Load PDFs / docs / text files"]
+        B["✂️ Text Chunking<br/>Split into overlapping passages"]
+        C["🔢 Embedding Generation<br/>sentence-transformers → vectors"]
+        D[("📦 Vector Storage<br/>FAISS Index")]
+        A --> B --> C --> D
+    end
+
+    subgraph QRY["🔍 QUERY PHASE — happens per user question"]
+        direction TB
+        E["💬 User Query"]
+        F["🔢 Embed the Query<br/>same embedding model"]
+        G["🎯 Retriever<br/>similarity search in FAISS"]
+        H["📋 Top-K Relevant Chunks"]
+        I["🧩 Augmented Prompt<br/>query + retrieved context"]
+        J["🤖 LLM Response Generation"]
+        K["✅ Final Answer"]
+        E --> F --> G --> H --> I --> J --> K
+    end
+
+    D -.->|"searched by"| G
+
+    classDef idxStyle fill:#e8f3ea,stroke:#2f6b46,stroke-width:1.5px,color:#1a2e22;
+    classDef qryStyle fill:#eaf0fb,stroke:#2c4a8c,stroke-width:1.5px,color:#1a2440;
+    classDef storeStyle fill:#fbeee0,stroke:#9c5a1f,stroke-width:2px,color:#3d2410;
+
+    class A,B,C idxStyle;
+    class E,F,G,H,I,J,K qryStyle;
+    class D storeStyle;
